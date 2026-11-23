@@ -286,7 +286,7 @@ services:
   # OpenObserve is a self-hosted, cloud-native observability platform for logs, metrics, and traces.
   #
   openobserve:
-    image: public.ecr.aws/zinclabs/openobserve-enterprise:v0.80.3 #>convert_sha256
+    image: public.ecr.aws/zinclabs/openobserve-enterprise:v0.90.3 #>convert_sha256
     user: ${PUID:-1000}:${PGID:-1000}
     deploy:
       replicas: 1
@@ -343,7 +343,7 @@ services:
       # -- Fluentd Log Driver labels
       service_project: openobserve-docker-swarm
       service_name: openobserve
-      service_version: 'v0.80.3'
+      service_version: 'v0.90.3'
       # Core application identity and auth.
       TZ: ${TZ:-Etc/UTC}
       ZO_ROOT_USER_EMAIL: ${ZO_ROOT_USER_EMAIL:?}

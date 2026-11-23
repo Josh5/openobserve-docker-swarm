@@ -73,8 +73,8 @@ SSO is disabled by default. Set `DEX_ENABLED=true`, `DEX_CLIENT_ID`, `DEX_CLIENT
 
 ## Upgrading existing stacks
 
-Back up OpenObserve metadata and persistent data before upgrading. This template targets `1.0.4`, the next step from `0.90.3` in the [staged upgrade path](https://github.com/openobserve/openobserve/discussions/12356). Database schema migrations run during startup; rehearse this step on a restored backup and validate it before advancing to the next release line. Changing `ZO_META_STORE` also requires a separate metadata/file-list migration.
+Always back up metadata and persistent storage before performing upgrades.
 
-PostgreSQL stays on major version 17. The [17.12 release notes](https://www.postgresql.org/docs/release/17.12/) require no dump/restore for an existing 17.x database, but describe conditional reindexing, C-extension rebuilds and taking a new full backup if using incremental backups. Review those notes against the deployed database before updating.
+When upgrading OpenObserve across multiple versions, upgrade incrementally through each intermediate major/minor version release rather than skipping directly to the latest release. This ensures that internal database schema migrations run sequentially and complete cleanly on startup without data corruption.
 
-The MinIO template still uses the legacy community image. The community repository is archived and even its final release has [unfixed authentication-bypass advisories](https://github.com/minio/minio/security/advisories/GHSA-9c4q-hq6p-c237). A supported replacement or AIStor migration is required; changing to the last community tag does not resolve these findings.
+Stack templates are published to both `release/latest` and versioned branches (such as `release/v<version>`). To perform a multi-version upgrade, update the repository reference in Portainer to target each intermediate versioned branch sequentially, verify that the stack starts cleanly and migrations complete, and then advance to the next versioned branch.

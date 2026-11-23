@@ -77,6 +77,12 @@
 #   #-  - ZO_ROOT_USER_PASSWORD -
 #   #-    Root user password.
 #   ZO_ROOT_USER_PASSWORD=ChangeMe123!
+#   #-  - ZO_INTERNAL_GRPC_TOKEN -
+#   #-    Shared secret token used to authenticate internal gRPC communications between nodes.
+#   #-    Configuring this is recommended when OPENOBSERVE_GRPC_PUBLISHED_PORT (5081) is accessible or
+#   #-    publicly published, preventing unauthenticated access to internal gRPC endpoints:
+#   #-    https://github.com/openobserve/openobserve/security/advisories/GHSA-q7c4-83xh-7qqx
+#   ZO_INTERNAL_GRPC_TOKEN=
 #   #@ OpenObserve Schema & Ingestion Settings
 #   #-  - ZO_ALLOW_USER_DEFINED_SCHEMAS -
 #   #-    If true, allows users to define schemas for streams.
@@ -182,12 +188,12 @@
 #   #-    NOTE: Add 'groups' only for intentional group-based organisation mapping.
 #   #-    Group claims can affect organisation membership when group mapping is configured.
 #   O2_DEX_SCOPES=openid profile email offline_access
-#   #-  - O2_DEX_GROUP_ATTRIBUTE -
+#   #-  - O2_DEX_LDAP_GROUP_ATTRIBUTE -
 #   #-    Maps user to OpenObserve organization.
-#   O2_DEX_GROUP_ATTRIBUTE=groups
-#   #-  - O2_DEX_ROLE_ATTRIBUTE -
+#   O2_DEX_LDAP_GROUP_ATTRIBUTE=groups
+#   #-  - O2_DEX_LDAP_ROLE_ATTRIBUTE -
 #   #-    User's role in the organization.
-#   O2_DEX_ROLE_ATTRIBUTE=cn
+#   O2_DEX_LDAP_ROLE_ATTRIBUTE=cn
 #   #-  - O2_DEX_DEFAULT_ORG -
 #   #-    Default organization for users not belonging to any group in ldap.
 #   O2_DEX_DEFAULT_ORG=default
@@ -286,7 +292,7 @@ services:
   # OpenObserve is a self-hosted, cloud-native observability platform for logs, metrics, and traces.
   #
   openobserve:
-    image: public.ecr.aws/zinclabs/openobserve-enterprise:v1.0.4 #>convert_sha256
+    image: public.ecr.aws/zinclabs/openobserve-enterprise:v1.1.2 #>convert_sha256
     user: ${PUID:-1000}:${PGID:-1000}
     deploy:
       replicas: 1
@@ -343,11 +349,14 @@ services:
       # -- Fluentd Log Driver labels
       service_project: openobserve-docker-swarm
       service_name: openobserve
-      service_version: 'v1.0.4'
+      service_version: 'v1.1.2'
       # Core application identity and auth.
       TZ: ${TZ:-Etc/UTC}
       ZO_ROOT_USER_EMAIL: ${ZO_ROOT_USER_EMAIL:?}
       ZO_ROOT_USER_PASSWORD: ${ZO_ROOT_USER_PASSWORD:?}
+      # Internal gRPC cluster token (recommended when gRPC port is reachable):
+      # https://github.com/openobserve/openobserve/security/advisories/GHSA-q7c4-83xh-7qqx
+      ZO_INTERNAL_GRPC_TOKEN: ${ZO_INTERNAL_GRPC_TOKEN:-}
 
       # Single-node defaults are fine for the current swarm template.
       # If you later move this toward a multi-node OpenObserve topology,
@@ -390,9 +399,9 @@ services:
       O2_CALLBACK_URL: ${O2_CALLBACK_URL:-}
       O2_DEX_REDIRECT_URL: ${O2_DEX_REDIRECT_URL:-}
       O2_DEX_SCOPES: ${O2_DEX_SCOPES:-openid profile email offline_access}
-      # Group claims control organisation and role mapping.
-      O2_DEX_GROUP_ATTRIBUTE: ${O2_DEX_GROUP_ATTRIBUTE:-groups}
-      O2_DEX_ROLE_ATTRIBUTE: ${O2_DEX_ROLE_ATTRIBUTE:-cn}
+      # Group claims control organisation and role mapping (OpenObserve 1.1+).
+      O2_DEX_LDAP_GROUP_ATTRIBUTE: ${O2_DEX_LDAP_GROUP_ATTRIBUTE:-groups}
+      O2_DEX_LDAP_ROLE_ATTRIBUTE: ${O2_DEX_LDAP_ROLE_ATTRIBUTE:-cn}
       O2_DEX_DEFAULT_ORG: ${O2_DEX_DEFAULT_ORG:-default}
       O2_DEX_TOKEN_EP_SUFFIX: ${O2_DEX_TOKEN_EP_SUFFIX:-/token}
       O2_DEX_KEYS_EP_SUFFIX: ${O2_DEX_KEYS_EP_SUFFIX:-/keys}
